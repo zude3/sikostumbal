@@ -62,6 +62,24 @@ class MainActivity : FlutterActivity() {
                             result.error("NO_CALENDAR", "Kalender tidak tersedia.", null)
                         }
                     }
+                    "shareText" -> {
+                        val text = call.argument<String>("text")
+                        if (text.isNullOrBlank()) {
+                            result.error("EMPTY_SHARE", "Info kos belum tersedia.", null)
+                            return@setMethodCallHandler
+                        }
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, text)
+                            call.argument<String>("title")?.let { putExtra(Intent.EXTRA_TITLE, it) }
+                        }
+                        try {
+                            startActivity(Intent.createChooser(send, null))
+                            result.success(null)
+                        } catch (_: ActivityNotFoundException) {
+                            result.error("NO_SHARE_TARGET", "Menu berbagi tidak tersedia.", null)
+                        }
+                    }
                     "enableNotifications" -> {
                         if (Build.VERSION.SDK_INT >= 33 &&
                             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
